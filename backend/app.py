@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 import os
+import re
 import threading
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
@@ -15,6 +16,7 @@ CORS(app)
 # Global dataset cache
 _DATA_CACHE = None
 _PROJECTION_CACHE = {}
+_PREDICT_CACHE = {}
 _PROJECTION_RECORD_CACHE = {}
 _PROJECTION_WARMING = set()
 
@@ -424,6 +426,12 @@ def get_data():
             pass
 
     df["year"] = pd.to_numeric(df["year"], errors="coerce").astype(int)
+    df["state_name"] = df["state_name"].replace({
+        "Andaman And Nicobar Islands": "Andaman and Nicobar Islands",
+        "Jammu And Kashmir": "Jammu and Kashmir",
+        "The Dadra And Nagar Haveli And Daman And Diu": "Dadra and Nagar Haveli and Daman and Diu",
+        "Dadra & Nagar Haveli and Daman & Diu": "Dadra and Nagar Haveli and Daman and Diu",
+    })
     # Extend actuals with NCRB state totals 2023-2024 (district rows remain 2017-2022)
     _st_path = os.path.join(PROJECT_ROOT, "data", "state_totals_2023_2024.csv")
     if os.path.exists(_st_path) and int(df["year"].max()) < 2024:
@@ -431,7 +439,7 @@ def get_data():
         _rows = []
         for _, r in _st.iterrows():
             _row = {c: 0 for c in df.columns}
-            _row.update({"year": int(r["year"]), "state_name": r["state_name"], "district_name": "State total (NCRB)", "other_ipc_crimes": int(r["total_ipc_bns_crimes"]), "total_crimes": int(r["total_ipc_bns_crimes"])})
+            _row.update({"year": int(r["year"]), "state_name": r["state_name"], "district_name": "State total (NCRB)", "total_crimes": int(r["total_ipc_bns_crimes"])})
             _rows.append(_row)
         df = pd.concat([df, pd.DataFrame(_rows)], ignore_index=True)
     excluded_numeric = {"year", "registration_circles", "total_crimes"}
@@ -518,7 +526,7 @@ def get_stats():
     dominant_crime = "None"
     dominant_crime_count = 0
     if not crime_sums.empty:
-        dominant_crime = crime_sums.index[0].replace('_', ' ').title()
+        dominant_crime = crime_sums.index[0].replace('_', ' ').title().replace('Ipc','IPC')
         dominant_crime_count = int(crime_sums.iloc[0])
 
     return jsonify({
@@ -590,7 +598,10 @@ def get_prediction():
     years = yearly_totals["year"].values
     totals = yearly_totals["total_crimes"].values
 
-    return jsonify(build_prediction_payload(years, totals, target_year))
+    _key = (state.lower(), target_year)
+    if _key not in _PREDICT_CACHE:
+        _PREDICT_CACHE[_key] = build_prediction_payload(years, totals, target_year)
+    return jsonify(_PREDICT_CACHE[_key])
 
 
 @app.route('/api/districts', methods=['GET'])
@@ -676,6 +687,33 @@ def get_projections_dataset():
         return jsonify([])
     return jsonify(records)
 
+
+
+def pretty_label(k):
+    t=k.replace('_',' ').title()
+    for a,b in [('Ipc','IPC'),('Vlntrly','Voluntarily'),('Caus','Causing'),('Csng','Causing'),('Hrt','Hurt'),('Rsh','Rash'),('Nglgnt','Negligent'),('Drvng','Driving'),('Pblc','Public'),('Wy','Way'),('Acdnt','Accident'),('Grvus','Grievous'),('Atmpt','Attempt'),('Cmmt','Commit')]:
+        t=re.sub(r'\b'+a+r'\b',b,t)
+    return t.strip()
+
+@app.route('/api/state_year', methods=['GET'])
+def get_state_year():
+    data=get_data()
+    if not data: return jsonify([]),404
+    df,_=data
+    g=df.groupby(['state_name','year'])['total_crimes'].sum().reset_index()
+    return jsonify([{"state":r.state_name,"year":int(r.year),"total":int(r.total_crimes)} for r in g.itertuples()])
+
+@app.route('/api/categories', methods=['GET'])
+def get_categories():
+    data=get_data()
+    if not data: return jsonify([]),404
+    df,cols=data
+    state=request.args.get('state','all')
+    # Category breakdown only exists for district years 2017-2022
+    d=df[df['year']<=2022]
+    if state.lower()!='all': d=d[d['state_name'].str.lower()==state.lower()]
+    sums=d[cols].sum().sort_values(ascending=False).head(8)
+    return jsonify([{"label":pretty_label(k),"value":int(v)} for k,v in sums.items() if v>0])
 
 @app.route('/', methods=['GET'])
 def serve_index():
