@@ -18,7 +18,7 @@ _PROJECTION_CACHE = {}
 _PROJECTION_RECORD_CACHE = {}
 _PROJECTION_WARMING = set()
 
-DEFAULT_PROJECTION_END_YEAR = 2025
+DEFAULT_PROJECTION_END_YEAR = 2027
 PROJECTION_CACHE_DIR = os.path.join(PROJECT_ROOT, "data", "cache")
 NORMALIZED_DATA_CACHE_CSV = os.path.join(PROJECTION_CACHE_DIR, "normalized_dataset.csv")
 DASHBOARD_DATASET_CACHE_JSON = os.path.join(PROJECTION_CACHE_DIR, "dashboard_dataset.json")
@@ -424,6 +424,16 @@ def get_data():
             pass
 
     df["year"] = pd.to_numeric(df["year"], errors="coerce").astype(int)
+    # Extend actuals with NCRB state totals 2023-2024 (district rows remain 2017-2022)
+    _st_path = os.path.join(PROJECT_ROOT, "data", "state_totals_2023_2024.csv")
+    if os.path.exists(_st_path) and int(df["year"].max()) < 2024:
+        _st = pd.read_csv(_st_path)
+        _rows = []
+        for _, r in _st.iterrows():
+            _row = {c: 0 for c in df.columns}
+            _row.update({"year": int(r["year"]), "state_name": r["state_name"], "district_name": "State total (NCRB)", "other_ipc_crimes": int(r["total_ipc_bns_crimes"]), "total_crimes": int(r["total_ipc_bns_crimes"])})
+            _rows.append(_row)
+        df = pd.concat([df, pd.DataFrame(_rows)], ignore_index=True)
     excluded_numeric = {"year", "registration_circles", "total_crimes"}
     crime_cols = [col for col in df.select_dtypes(include="number").columns if col not in excluded_numeric]
     df[crime_cols] = df[crime_cols].apply(pd.to_numeric, errors="coerce").fillna(0)
