@@ -1970,23 +1970,7 @@
                 setTimeout(() => t.remove(), 3200);
             },
 
-            animateValue(obj, start, end, duration) {
-                if (!obj) return;
-                let startTimestamp = null;
-                const step = (timestamp) => {
-                    if (!startTimestamp) startTimestamp = timestamp;
-                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-                    const val = Math.floor(progress * (end - start) + start);
-                    obj.textContent = formatInt(val);
-                    if (progress < 1) {
-                        window.requestAnimationFrame(step);
-                    } else {
-                        obj.classList.remove('count-up');
-                    }
-                };
-                obj.classList.add('count-up');
-                window.requestAnimationFrame(step);
-            },
+            animateValue(obj, start, end, duration) { if (!obj) return; obj.textContent = formatInt(end); obj.classList.remove('count-up'); },
 
             particleBackground() {
                 if (document.getElementById("particleCanvas")) return;
@@ -2778,7 +2762,7 @@
             .replaceAll("_", " ")
             .replace(/\s+/g, " ")
             .trim()
-            .replace(/\b\w/g, (m) => m.toUpperCase()).replace(/\bIpc\b/g, "IPC");
+            .replace(/\b\w/g, (m) => m.toUpperCase()).replace(/\bIpc\b/g, "IPC").replace(/\bVlntrly\b/g,"Voluntarily").replace(/\bCaus\b/g,"Causing").replace(/\bHrt\b/g,"Hurt").replace(/\bRsh\b/g,"Rash").replace(/\bNglgnt\b/g,"Negligent").replace(/\bDrvng\b/g,"Driving").replace(/\bPblc\b/g,"Public").replace(/\bWy\b/g,"Way").replace(/\bAtmpt\b/g,"Attempt").replace(/\bCmmt\b/g,"Commit").replace(/\bClpbl\b/g,"Culpable").replace(/\bHmcrd\b/g,"Homicide").replace(/\bAmt\b/g,"Amounting to").replace(/\bAcdnt\b/g,"Accident").replace(/\bHrrsmt\b/g,"Harassment").replace(/\bPrms\b/g,"Premises");
         const formatSignedInt = (n) => `${n >= 0 ? "+" : "−"}${formatInt(Math.abs(n))}`;
         const getActualRows = () => DATA.filter((row) => !row.IsProjected);
         const getAllRows = () => ($("#predictionToggle")?.checked ? DATA.concat(FUTURE_DATA) : DATA);
@@ -2899,7 +2883,6 @@
                     }
                     if (componentsEl) {
                         const components = Object.entries(prediction.ensemble_components || {})
-                            .slice(0, 2)
                             .map(([name, value]) => `${name}: ${formatInt(value)}`);
                         const extraCount = Math.max(0, Object.keys(prediction.ensemble_components || {}).length - components.length);
                         const bt = prediction.quality?.backtest;
@@ -2912,7 +2895,7 @@
                         const scopeLabel = state.filters.state === "__all__" ? "The national view" : state.filters.state;
                         const lastYear = prediction.historical_context?.last_year;
                         const lastYearCrimes = prediction.historical_context?.last_year_crimes || 0;
-                        narrativeEl.textContent = `${scopeLabel} is projected at ${formatInt(prediction.predicted_crimes)} incidents in ${prediction.target_year}, compared with ${formatInt(lastYearCrimes)} in ${lastYear}.`;
+                        narrativeEl.textContent = `${scopeLabel} is projected at ${formatInt(prediction.predicted_crimes)} incidents in ${prediction.target_year}, compared with ${formatInt(lastYearCrimes)} in ${lastYear}. Note: this national ensemble differs from the district-projection rows in the chart/table, which sum lower.`;
                     }
                 } else {
                     predictionEl.textContent = "—";
@@ -3276,7 +3259,7 @@
                     },
                     scales: {
                         x: { grid: { display: false } },
-                        y: { ticks: { callback: (v) => (v >= 1000 ? (v / 1000).toFixed(1) + "k" : v) } }
+                        y: { beginAtZero: true, ticks: { callback: (v) => (v >= 100000 ? (v / 100000).toFixed(1) + "L" : v) } }
                     }
                 }
             });
@@ -3307,7 +3290,7 @@
                     plugins: { legend: { display: false } },
                     scales: {
                         x: { grid: { display: false }, ticks: { color: "rgba(255,255,255,.75)" } },
-                        y: { ticks: { callback: (v) => (v >= 1000 ? (v / 1000).toFixed(1) + "k" : v) } }
+                        y: { beginAtZero: true, ticks: { callback: (v) => (v >= 100000 ? (v / 100000).toFixed(1) + "L" : v) } }
                     }
                 }
             });
