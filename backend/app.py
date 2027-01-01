@@ -649,15 +649,8 @@ def get_dataset():
     if not data:
          return jsonify([]), 404
 
-    cached_json = load_cached_dashboard_json_text()
-    if cached_json is not None:
-        return app.response_class(cached_json, mimetype='application/json')
-
-    records = load_cached_dashboard_records()
-    if records is None:
-        df, _ = data
-        records = build_dashboard_records(df)
-        write_dashboard_cache(records)
+    df, _ = data
+    records = build_dashboard_records(df)
     return jsonify(records)
 
 
