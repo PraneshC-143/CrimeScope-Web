@@ -1,140 +1,410 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CrimeScope — Crime in India, in context (2017–2024)</title>
-<meta name="description" content="CrimeScope by Pranesh C: India IPC crime analytics, 2017–2024 actuals, forecast to 2027.">
+<meta name="description" content="CrimeScope by Pranesh C: India IPC crime analytics, 2017–2024 actuals, forecast to 2027. Filters, map drill-down, trends, distribution, raw data.">
 <link rel="icon" href="/favicon.ico">
 <style>
-:root{--paper:#faf7f1;--ink:#191613;--muted:#6f675c;--red:#b42318;--line:#ddd3c4;--card:#fffdf8}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;overflow-x:hidden;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+:root{--paper:#faf7f1;--ink:#191613;--muted:#6f675c;--red:#b42318;--red2:#7a1a12;--line:#ddd3c4;--card:#fffdf8;--cream:#f3e2d3}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;overflow-x:hidden;background:radial-gradient(900px 480px at 12% -80px,rgba(243,226,211,.85),transparent 65%),radial-gradient(760px 420px at 92% 120px,rgba(255,253,248,.9),transparent 60%),var(--paper);background-attachment:fixed;color:var(--ink);font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
 a{color:var(--red)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}.num{font-variant-numeric:tabular-nums}
-.top{position:sticky;top:0;background:rgba(250,247,241,.96);border-bottom:1px solid var(--line);z-index:10}
-.topin{max-width:1180px;margin:auto;padding:12px 20px;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top{position:sticky;top:0;background:rgba(250,247,241,.72);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);border-bottom:1px solid rgba(221,211,196,.8);box-shadow:0 1px 0 rgba(255,255,255,.7) inset;z-index:30}
+.topin{max-width:1180px;margin:auto;padding:12px 20px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .brand{font:700 26px Georgia,serif;color:var(--ink);text-decoration:none}.brand b{color:var(--red)}
-nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:var(--red)}
-.wrap{max-width:1180px;margin:auto;padding:0 20px}.hero{padding:56px 0 28px}
+nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center}nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:var(--red)}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}.hero{padding:52px 0 24px}
 .kicker{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:700;color:var(--red)}
-h1{font:700 clamp(42px,7vw,76px)/1.02 Georgia,serif;margin:12px 0;max-width:760px}h1 em{color:var(--red);font-style:normal}
-.lede{font-size:19px;color:#3d372f;max-width:680px}.meta{color:var(--muted);font-size:13px;margin-top:16px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:30px 0}
-.kpi{padding:18px;border-right:1px solid var(--line)}.kpi:last-child{border-right:0}
+h1{font:700 clamp(42px,7vw,76px)/1.02 Georgia,serif;margin:12px 0;max-width:780px}h1 em{color:var(--red);font-style:normal}
+.lede{font-size:19px;color:#3d372f;max-width:700px}.meta{color:var(--muted);font-size:13px;margin-top:14px}
+.btn{background:var(--ink);color:#fff;border:1px solid var(--ink);padding:9px 16px;border-radius:6px;font:600 14px inherit;cursor:pointer}
+.btn:hover{background:var(--red);border-color:var(--red)}.btn.ghost{background:transparent;color:var(--ink)}.btn.ghost:hover{color:var(--red);border-color:var(--red)}
+.btn.small{padding:6px 11px;font-size:13px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(221,211,196,.85);margin:28px 0;background:rgba(255,253,248,.62);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);box-shadow:0 10px 30px rgba(122,26,18,.05),0 1px 0 rgba(255,255,255,.8) inset;border-radius:8px;overflow:hidden}
+.kpi{padding:18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .kpi label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.kpi strong{display:block;font:700 clamp(22px,3vw,32px) Georgia,serif;margin:6px 0 2px}.kpi span{font-size:13px;color:var(--muted)}
-section{padding:44px 0;border-bottom:1px solid var(--line)}h2{font:700 clamp(28px,4vw,40px) Georgia,serif;margin:0 0 8px}h3{font:700 20px Georgia,serif}
-.sub{color:var(--muted);max-width:720px}.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}
+.kpi strong{display:block;font:700 clamp(22px,3vw,32px) Georgia,serif;margin:6px 0 2px;overflow-wrap:anywhere}.kpi span{font-size:13px;color:var(--muted)}
+section{padding:42px 0;border-bottom:1px solid var(--line)}h2{font:700 clamp(28px,4vw,40px) Georgia,serif;margin:0 0 8px}h3{font:700 20px Georgia,serif;margin:0 0 10px}
+.sub{color:var(--muted);max-width:760px}.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}
+.gridEq{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}td.r,th.r{text-align:right}
+th.sortable{cursor:pointer;white-space:nowrap}th.sortable:hover{color:var(--red)}
 .bar{height:8px;background:#efe6d8;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
 .tiles{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;max-width:620px}
-.tile{aspect-ratio:1;border:1px solid rgba(0,0,0,.08);border-radius:5px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:2px;color:#2b140f;background:#f3e2d3}
+.tile{aspect-ratio:1;border:1px solid rgba(0,0,0,.08);border-radius:5px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:2px;color:#2b140f;background:var(--cream)}
 .tile:hover,.tile.sel{outline:2px solid var(--ink)}
-.controls{display:flex;gap:18px;align-items:end;flex-wrap:wrap;margin:16px 0}
-select,input[type=range]{accent-color:var(--red)}select{padding:9px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit}
+.controls{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin:16px 0}
+select,input[type=search],input[type=text]{padding:9px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;max-width:100%}
+input[type=range]{accent-color:var(--red)}label{font-size:14px;font-weight:600}
 .detail strong{font:700 32px Georgia,serif}.legend{font-size:12px;color:var(--muted)}svg{width:100%;height:auto;display:block}
 .switch{display:flex;gap:10px;align-items:center;font-weight:600}footer{padding:36px 0 50px;color:var(--muted);font-size:14px}
 .err{background:#fff1f0;border:1px solid #f0b8b2;padding:14px;border-radius:6px}
-@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(7,1fr)}}
+.badge{display:inline-block;border:1px solid var(--red);color:var(--red);border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700;letter-spacing:.1em}
+.districtList{max-height:300px;overflow:auto}.districtList button{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 4px;font:inherit;cursor:pointer;text-align:left}
+.districtList button:hover{color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(25,22,19,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.open{display:flex}.modalBox{background:var(--paper);max-width:560px;width:100%;max-height:85vh;overflow:auto;border-radius:8px;padding:26px;border:1px solid var(--line)}
+kbd{background:#efe6d8;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 7px;font-family:inherit}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:6px;display:none;z-index:60;font-size:14px}
+#backToTop{position:fixed;right:18px;bottom:18px;display:none;z-index:40}
+.donutSeg{cursor:pointer}.donutSeg:hover{opacity:.75}
+.tableWrap{overflow-x:auto}.pager{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.filters{display:none;background:rgba(255,253,248,.66);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);box-shadow:0 12px 32px rgba(122,26,18,.06),0 1px 0 rgba(255,255,255,.85) inset}.filters.open{display:block}
+.findings{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin:6px 0 30px}
+.finding{padding:16px 18px 16px 0}.finding+.finding{padding-left:18px;border-left:1px solid var(--line)}
+.finding b{font:700 15px Georgia,serif;display:block;margin-bottom:4px}.finding p{margin:0;color:#3d372f;font-size:14px}
+.finding .no{color:var(--red);font:700 12px Georgia,serif;letter-spacing:.12em}
+.source{font-size:12px;color:var(--muted);border-top:1px dotted var(--line);padding-top:8px;margin-top:12px}
+.spark{display:block;margin-top:8px}.spark svg{width:120px;height:28px}
+.stateRow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin:12px 0 3px}
+.stateRow .spark{margin:0}.stateRow .spark svg{width:74px;height:20px}.stateRow .bar{grid-column:1/-1}
+.compareStats td:first-child{color:var(--muted)} .dotA{color:var(--red)} .dotB{color:#3d372f}
+@media(max-width:820px){.findings{grid-template-columns:1fr}.finding+.finding{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+@media print{.findings{break-inside:avoid}.top{backdrop-filter:none}}
+@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}.grid2,.gridEq{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(7,1fr)}}
+@media print{.top,#backToTop,.controls,.pager,footer{display:none}body{background:#fff}}
 </style></head><body>
 <header class="top"><div class="topin"><a class="brand" href="#overview">Crime<b>Scope</b></a>
-<nav aria-label="Main"><a href="#overview">Overview</a><a href="#map">Map Explorer</a><a href="#trends">Trends</a><a href="#forecast">Forecast</a><a href="#methods">Data &amp; Methods</a></nav></div></header>
+<nav aria-label="Main"><a href="#overview">Overview</a><a href="#map">Map Explorer</a><a href="#compare">Compare</a><a href="#dashboard">Dashboard</a><a href="#data">Raw Data</a><a href="#forecast">Forecast</a><a href="#methods">Data &amp; Methods</a>
+<button class="btn small ghost" id="filtersBtn" aria-expanded="false">Filters (F)</button>
+<button class="btn small ghost" id="shortcutBtn" aria-label="Keyboard shortcuts">?</button></nav></div></header>
 <main class="wrap">
 <section class="hero" id="overview">
 <div class="kicker">India crime analytics · 2017–2024 actuals · Forecast to 2027</div>
 <h1>Crime in India, <em>in context.</em></h1>
-<p class="lede">Eight years of recorded IPC crime, mapped state by state — what rose, what fell, and what the trend suggests for 2027. No hype, just the record, clearly labelled.</p>
-<div class="meta" id="status">Loading live data from the CrimeScope API…</div>
-<div class="kpis num">
-<div class="kpi"><label>Total recorded · 2017–2024</label><strong id="kTotal">—</strong><span>district records + NCRB state totals</span></div>
-<div class="kpi"><label>2024 total</label><strong id="k2024">—</strong><span id="kYoy">year on year</span></div>
-<div class="kpi"><label>Leading state</label><strong id="kState" style="font-size:25px">—</strong><span id="kStateN">2017–2024</span></div>
+<p class="lede">Eight years of recorded IPC crime, mapped state by state — filter it, drill into districts, check the distribution, export the data. No hype, just the record, clearly labelled.</p>
+<div class="row" style="margin-top:18px"><button class="btn" id="detailedBtn">Detailed Analysis</button>
+<button class="btn ghost" id="exploreBtn">Explore the map</button>
+<span class="badge" id="scopeBadge">ACTUALS 2017–2024</span><button class="btn ghost" id="printBtn">⎙ Print / save report</button></div>
+<div class="meta" id="status" aria-live="polite">Loading live data from the CrimeScope API…</div>
+
+<div class="card filters" id="filtersPanel" style="margin-top:22px">
+<h3>Filters</h3><p class="sub">Refine by region, years and crime type. Category values exist for district years 2017–2022; 2023–2024 are NCRB state totals.</p>
+<div class="controls">
+<label>State<br><select id="fState"><option value="all">All states</option></select></label>
+<label>District<br><select id="fDistrict"><option value="all">All districts</option></select></label>
+<label>Crime type<br><select id="fCrime"><option value="all">All crimes (Total)</option></select></label>
+<label>Year from<br><select id="fYearFrom"></select></label>
+<label>Year to<br><select id="fYearTo"></select></label>
+<button class="btn" id="applyBtn">Apply filters</button>
+<button class="btn ghost" id="resetBtn">Reset</button>
+</div><div class="meta" id="activeFilterText">Showing all states · all districts · all crimes · 2017–2024</div></div>
+
+<div class="kpis num" aria-label="Key figures for current selection">
+<div class="kpi"><label>Total recorded · selection</label><strong id="kTotal">—</strong><span id="kTotalMeta">district records + NCRB state totals</span><span class="spark" id="kSpark" aria-hidden="true"></span></div>
+<div class="kpi"><label>Snapshot YoY</label><strong id="kYoy">—</strong><span id="kYoyMeta">latest vs previous year</span></div>
+<div class="kpi"><label>Dominant crime</label><strong id="kDominant" style="font-size:23px">—</strong><span id="kDominantMeta">2017–2022 category data</span></div>
+<div class="kpi"><label>Top state</label><strong id="kState" style="font-size:25px">—</strong><span id="kStateN">in selection</span></div>
+<div class="kpi"><label>Crimes per 100k</label><strong id="kRate">—</strong><span>cumulative period · est. population (Census 2011 base)</span></div>
 <div class="kpi"><label>Forecast 2027</label><strong id="kForecast">—</strong><span>ensemble · actual data held through 2024</span></div>
 </div>
+<div class="findings" aria-label="Key findings">
+<div class="finding"><span class="no">FINDING 01</span><b>2020 is the peak year</b><p><span class="num">42,54,356</span> recorded cases — the highest of 2017–2024, before easing back. Read it as a reporting-era spike, not a simple “crime wave”.</p></div>
+<div class="finding"><span class="no">FINDING 02</span><b>2024 fell 5.8% — with a caveat</b><p><span class="num">35,44,608</span> cases vs <span class="num">37,63,098</span> in 2023. But 2024 mixes IPC and BNS after July, so the drop is not like-for-like.</p></div>
+<div class="finding"><span class="no">FINDING 03</span><b>Scale concentrates in big states</b><p>Uttar Pradesh (<span class="num">29,79,718</span>, 2017–2024) and Maharashtra (<span class="num">28,80,194</span>) lead on counts — population scale first, safety never.</p></div>
+</div>
 <div class="grid2">
-<div class="card"><h3>Recorded crimes by year</h3><p class="sub">Actuals 2017–2024, including the 2020 peak. Hover a point for the exact count.</p><div id="trendChart" role="img" aria-label="Line chart of yearly recorded crimes"></div></div>
-<div class="card"><h3>Top states, 2017–2024</h3><div id="topStates"></div><p class="legend">Counts reflect recorded cases, not safety. Larger states record more.</p></div>
+<div class="card"><h3>Crime trend</h3><p class="sub" id="trendSub">Total for selection, actuals 2017–2024. Turn forecast on for the dashed 2025–2027 estimate.</p><div id="trendChart" role="img" aria-label="Line chart of yearly recorded crimes"></div><p class="source">Source: district-wise IPC records 2017–2022; NCRB Crime in India state totals 2023–2024. Annotations mark the 2020 peak and the 2024 IPC→BNS classification break.</p></div>
+<div class="card"><h3>Top states, 2017–2024</h3><div id="topStates"></div><p class="legend">Counts reflect recorded cases, not safety. Larger states record more.</p><p class="source">Source: as trend chart. Sparklines show each state, 2017–2024.</p></div>
 </div></section>
 
 <section id="map"><div class="kicker">Map Explorer</div><h2>Where crime is recorded</h2>
-<p class="sub">Tile-grid map — each tile is one state/UT, placed roughly where it sits in India and shaded by recorded cases in the selected year. Click a tile, or use the list.</p>
+<p class="sub">Tile-grid map — each tile is one state/UT, placed roughly where it sits in India and shaded by recorded cases in the selected year. Click a tile to drill into its districts; double-click the map to reset to India.</p>
 <div class="controls">
 <label>Year <strong class="num" id="yearLabel">2024</strong><br><input type="range" id="yearRange" min="2017" max="2024" step="1" value="2024" aria-label="Select year"></label>
+<button class="btn small ghost" id="playBtn">▶ Play years</button>
 <label>State<br><select id="stateSelect" aria-label="Select state"></select></label></div>
 <div class="grid2">
-<div><div class="tiles" id="tiles" role="group" aria-label="State tile map"></div><p class="legend">Darker red = more recorded cases that year. Equal-size tiles keep small states visible.</p></div>
-<aside class="card detail" aria-live="polite"><div class="kicker">State detail</div><h3 id="dName">—</h3>
+<div><div class="tiles" id="tiles" role="group" aria-label="State tile map"></div><p class="legend">Darker red = more recorded cases that year. Equal-size tiles keep small states visible.</p><p class="source">Source: district records to 2022; NCRB state totals 2023–2024. Tile position is approximate, area is not to scale.</p></div>
+<aside class="card detail" aria-live="polite"><div class="kicker">State detail · drill-down</div><h3 id="dName">—</h3>
 <strong class="num" id="dTotal">—</strong><div class="sub" id="dMeta">—</div><div id="dSpark"></div>
-<h3>Top categories (2017–2022 district data)</h3><div id="dCats"></div></aside>
+<h3>Top categories (2017–2022)</h3><div id="dCats"></div>
+<h3 style="margin-top:18px">Districts — click to filter</h3><div class="districtList" id="dDistricts"></div></aside>
 </div></section>
 
-<section id="trends"><div class="kicker">Trends</div><h2>Eight years, in one table</h2>
-<p class="sub">District records run 2017–2022 (5,322 records, 749 districts, 117 IPC categories). 2023–2024 are NCRB state totals — labelled wherever it matters.</p>
-<div class="card"><table class="num"><thead><tr><th>Year</th><th>Source</th><th class="r">Recorded cases</th><th class="r">Change</th></tr></thead><tbody id="trendTable"></tbody></table></div></section>
+<section id="compare"><div class="kicker">Compare states</div><h2>Two states, same years</h2>
+<p class="sub">Pick any two states/UTs. Same 2017–2024 window, same sources — compare the shape of each line before comparing the heights.</p>
+<div class="controls"><label><span class="dotA">●</span> State A<br><select id="cmpA" aria-label="Compare state A"></select></label>
+<label><span class="dotB">●</span> State B<br><select id="cmpB" aria-label="Compare state B"></select></label></div>
+<div class="grid2"><div class="card"><h3 id="cmpTitle">—</h3><div id="cmpChart" role="img" aria-label="Line chart comparing two states"></div>
+<p class="source">Source: district records 2017–2022 + NCRB state totals 2023–2024. Counts, not rates — larger states sit higher.</p></div>
+<div class="card"><h3>Side by side</h3><div id="cmpStats" class="num"></div>
+<p class="source">Per-100k uses Census 2011 population as base — a scale aid, not an official rate.</p></div></div></section>
+
+<section id="dashboard"><div class="kicker">Dashboard</div><h2>Distribution &amp; leaders</h2>
+<div class="gridEq">
+<div class="card"><h3>Distribution by crime type</h3><p class="sub">Share of selected total, 2017–2022 category data. Click a segment to drill down.</p>
+<div id="donut" role="img" aria-label="Donut chart of crime type distribution"></div><div id="donutLegend"></div><p class="source">Source: 117 IPC categories in district records, 2017–2022 only — 2023–2024 state totals carry no category split.</p></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h3 id="topTitle">Top 10 regions</h3>
+<button class="btn small ghost" id="topModeBtn">Show districts</button></div>
+<p class="sub">By total in current selection. Click a row to filter.</p><div id="top10"></div><p class="source">Source: current filter selection. Ranking is by recorded count, not rate.</p></div>
+</div>
+<div class="card" id="detailed" style="margin-top:28px"><div class="kicker">Detailed Analysis</div><h3 id="detailTitle">What the selection says</h3>
+<div id="detailBody" class="num"></div></div>
+</section>
+
+<section id="data"><div class="kicker">Raw Data</div><h2>Every record, exportable</h2>
+<p class="sub">Sortable + searchable. Forecast rows appear only when the forecast is on, and are labelled “(forecast)”.</p>
+<div class="controls">
+<label>Search table<br><input type="search" id="tableSearch" placeholder="State, district or year…  ( / )" aria-label="Search table"></label>
+<button class="btn" id="exportCsvBtn">Export CSV</button>
+<button class="btn ghost" id="exportPdfBtn">Export PDF (print)</button>
+<span class="meta" id="tableMeta"></span></div>
+<div class="card tableWrap"><table class="num" id="rawTable"><thead><tr>
+<th class="sortable" data-sort="State">State ↕</th><th class="sortable" data-sort="District">District ↕</th>
+<th class="sortable" data-sort="Year">Year ↕</th><th class="sortable r" data-sort="Total">Total ↕</th>
+<th>Crime type (view)</th><th class="sortable r" data-sort="Value">Value ↕</th></tr></thead>
+<tbody id="tableBody"></tbody></table>
+<div class="pager"><button class="btn small ghost" id="prevPageBtn">← Prev</button><span id="pageInfo" class="num"></span><button class="btn small ghost" id="nextPageBtn">Next →</button></div></div>
+<div class="card" style="margin-top:28px"><h3>Eight years, in one table</h3>
+<table class="num"><thead><tr><th>Year</th><th>Source</th><th class="r">Recorded cases</th><th class="r">Change</th></tr></thead><tbody id="trendTable"></tbody></table><p class="source">Source column shows which dataset each year comes from — the join at 2023 is a method change, not a crime change.</p></div>
+</section>
 
 <section id="forecast"><div class="kicker">Forecast</div><h2>What 2027 may look like</h2>
-<p class="sub">Ensemble of Linear Regression, Random Forest and Gradient Boosting on 2017–2024. An estimate with a range — not a promise.</p>
-<div class="controls"><label class="switch"><input type="checkbox" id="forecastToggle"> Show forecast</label>
+<p class="sub">Ensemble of Linear Regression, Random Forest and Gradient Boosting on 2017–2024. An estimate with a range — not a promise. District projection rows in the table sum differently from the national ensemble; both are labelled.</p>
+<div class="controls"><label class="switch"><input type="checkbox" id="forecastToggle"> Show forecast (2025–2027)</label>
 <label>Target year<br><select id="targetYear"><option>2025</option><option>2026</option><option selected>2027</option></select></label></div>
-<div id="forecastBox" class="card" aria-live="polite">Turn the forecast on to load the model result.</div></section>
+<div id="forecastBox" class="card" aria-live="polite">Turn the forecast on to load the projection snapshot, models and backtest.</div></section>
 
 <section id="methods"><div class="kicker">Data &amp; Methods</div><h2>How to read this honestly</h2>
 <div class="grid2"><div>
 <p><strong>2017–2022:</strong> district-wise IPC records — 5,322 records, 36 states/UTs, 749 districts, 117 categories.</p>
 <p><strong>2023–2024:</strong> NCRB Crime in India state totals (IPC/BNS). No district/category split in this dataset for those years, so category charts stop at 2022.</p>
+<p><strong>Per 100k:</strong> cumulative selection total over estimated population (Census 2011 state populations as base) — a scale aid, not an official rate.</p>
 <p><strong>Forecast:</strong> ensemble above, backtested on 2024. Recorded cases measure reporting as well as incidence — never a safety ranking.</p></div>
-<div class="card"><h3>Known limits</h3><ul><li>Duplicate district-year rows exist in the source file.</li><li>2024 combines IPC and BNS after July 2024.</li><li>State-total rows carry no category breakdown, so they no longer inflate “Other IPC”.</li></ul></div>
+<div class="card"><h3>Known limits</h3><ul><li>Duplicate district-year rows exist in the source file.</li><li>2024 combines IPC and BNS after July 2024.</li><li>State-total rows carry no category breakdown, so they do not inflate “Other IPC”.</li><li>Some district entries are police units, not geographic districts.</li></ul></div>
 </div></section></main>
 <footer><div class="wrap"><strong style="color:var(--ink)">Built by Pranesh C</strong> — Data &amp; Business Analyst ·
 <a href="https://github.com/PraneshC-143">GitHub</a> · <a href="https://www.linkedin.com/in/praneshchandrasekaran/">LinkedIn</a> ·
 <a href="https://github.com/PraneshC-143/CrimeScope-Web">Source &amp; data</a><br>
 Actuals 2017–2024 · 2025–2027 are ML estimates, not official figures.</div></footer>
+
+<div class="modal" id="drillModal" role="dialog" aria-modal="true" aria-labelledby="drillTitle"><div class="modalBox">
+<div class="row" style="justify-content:space-between"><h3 id="drillTitle">Drill-down</h3><button class="btn small ghost" data-close>✕ Close</button></div>
+<div id="drillBody"></div></div></div>
+<div class="modal" id="shortcutModal" role="dialog" aria-modal="true" aria-labelledby="scTitle"><div class="modalBox">
+<div class="row" style="justify-content:space-between"><h3 id="scTitle">Keyboard shortcuts</h3><button class="btn small ghost" data-close>✕ Close</button></div>
+<table><tr><td><kbd>F</kbd></td><td>Toggle filters</td></tr><tr><td><kbd>/</kbd></td><td>Focus table search</td></tr>
+<tr><td><kbd>?</kbd></td><td>This popup</td></tr><tr><td><kbd>Esc</kbd></td><td>Close popup / filters</td></tr></table></div></div>
+<div id="toast" role="status"></div>
+<button class="btn" id="backToTop">↑ Top</button>
 <script>
-const fmt=n=>Number(n).toLocaleString('en-IN'),$=id=>document.getElementById(id);
-let stateYear=[],selected='Uttar Pradesh',year=2024;
+const fmt=n=>Number(Math.round(n||0)).toLocaleString('en-IN'),$=id=>document.getElementById(id);
 const POS={'Jammu and Kashmir':[2,0],'Ladakh':[3,0],'Himachal Pradesh':[3,1],'Punjab':[2,1],'Uttarakhand':[4,1],'Haryana':[3,2],'Delhi':[4,2],'Rajasthan':[2,2],'Uttar Pradesh':[5,2],'Bihar':[6,2],'Sikkim':[7,2],'Arunachal Pradesh':[8,1],'Assam':[8,2],'Nagaland':[8,3],'Meghalaya':[7,3],'Manipur':[8,4],'Tripura':[7,4],'Mizoram':[8,5],'West Bengal':[7,5],'Jharkhand':[6,3],'Odisha':[6,4],'Chhattisgarh':[5,4],'Madhya Pradesh':[4,3],'Gujarat':[1,3],'Maharashtra':[3,4],'Goa':[2,5],'Karnataka':[3,6],'Telangana':[4,5],'Andhra Pradesh':[4,6],'Kerala':[3,7],'Tamil Nadu':[4,7],'Puducherry':[5,7],'Andaman and Nicobar Islands':[7,6],'Chandigarh':[4,0],'Dadra and Nagar Haveli and Daman and Diu':[2,4],'Lakshadweep':[1,7]};
+const POP={'Uttar Pradesh':199812341,'Maharashtra':112374333,'Bihar':104099452,'West Bengal':91276115,'Madhya Pradesh':72626809,'Tamil Nadu':72147030,'Rajasthan':68548437,'Karnataka':61095297,'Gujarat':60439692,'Andhra Pradesh':49386799,'Odisha':41974218,'Telangana':35193978,'Kerala':33406061,'Jharkhand':32988134,'Assam':31205576,'Punjab':27743338,'Chhattisgarh':25545198,'Haryana':25351462,'Delhi':16787941,'Jammu and Kashmir':12267032,'Uttarakhand':10086292,'Himachal Pradesh':6864602,'Tripura':3673917,'Meghalaya':2966889,'Manipur':2855794,'Nagaland':1978502,'Goa':1458545,'Arunachal Pradesh':1383727,'Puducherry':1247953,'Mizoram':1097206,'Chandigarh':1055450,'Sikkim':610577,'Dadra and Nagar Haveli and Daman and Diu':585764,'Andaman and Nicobar Islands':380581,'Ladakh':274289,'Lakshadweep':64473};
 const ABBR=s=>s.split(' ').map(w=>w[0]).join('').slice(0,3).toUpperCase();
+let rows=[],futureRows=[],stateYear=[],crimeTypes=[],catTotals=[],selected='Uttar Pradesh',year=2024,topMode='state';
+let F={state:'all',district:'all',crime:'all',crimeLabel:'All crimes (Total)',from:2017,to:2024};
+let sort={key:'Total',dir:-1},page=1;const PAGE=18;let playTimer=null;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
 function shade(v,max){const t=max?Math.sqrt(v/max):0,c=[243,226,211],d=[122,26,18];return `rgb(${c.map((x,i)=>Math.round(x+(d[i]-x)*t)).join(',')})`}
-function lineChart(el,labels,values){const w=640,h=260,p=44,max=Math.max(...values)*1.08;
- const X=i=>p+i*(w-2*p)/Math.max(1,labels.length-1),Y=v=>h-p-v/max*(h-2*p);
- el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" class="num"><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#ddd3c4"/><polyline fill="none" stroke="#b42318" stroke-width="3" points="${values.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`+
- values.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#b42318"><title>${labels[i]}: ${fmt(v)}</title></circle><text x="${X(i)}" y="${h-14}" font-size="12" text-anchor="middle" fill="#6f675c">${labels[i]}</text>`).join('')+'</svg>'}
-function renderTiles(){const rows=stateYear.filter(r=>r.year===year),max=Math.max(...rows.map(r=>r.total),1),grid={};
- rows.forEach(r=>{const p=POS[r.state];if(p)grid[p[1]*9+p[0]]=r});let html='';
+function filtered(includeFuture){let r=rows.filter(x=>x.Year>=F.from&&x.Year<=F.to&&(F.state==='all'||x.State===F.state)&&(F.district==='all'||x.District===F.district));
+ if(includeFuture&&$('forecastToggle').checked)r=r.concat(futureRows.filter(x=>(F.state==='all'||x.State===F.state)&&(F.district==='all'||x.District===F.district)));
+ return r}
+const val=r=>F.crime==='all'?r.Total:r.Value;
+function sparkSVG(values,color){const w=120,h=28,mx=Math.max(...values,1),mn=Math.min(...values,0);
+ const pts=values.map((v,i)=>(i*(w-4)/Math.max(1,values.length-1)+2)+','+(h-3-(v-mn)/Math.max(1,mx-mn)*(h-7))).join(' ');
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${color||'#b42318'}" stroke-width="2" points="${pts}"/></svg>`}
+function lineChart(el,labels,values,forecastValues,annotate){const w=640,h=260,p=46,all=values.concat(forecastValues||[]),max=Math.max(...all,1)*1.08;
+ const X=i=>p+i*(w-2*p)/Math.max(1,labels.length-1),Y=v=>h-p-v/max*(h-2*p);let s=`<svg viewBox="0 0 ${w} ${h}" class="num"><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#ddd3c4"/>`;
+ s+=`<polyline fill="none" stroke="#b42318" stroke-width="3" points="${values.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+ if(forecastValues&&forecastValues.length){const start=values.length-1;s+=`<polyline fill="none" stroke="#191613" stroke-width="2.5" stroke-dasharray="6 5" points="${X(start)+','+Y(values[start])} ${forecastValues.map((v,i)=>X(values.length+i)+','+Y(v)).join(' ')}"/>`}
+ s+=all.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${i<values.length?'#b42318':'#191613'}"><title>${labels[i]}: ${fmt(v)}${i>=values.length?' (forecast)':''}</title></circle><text x="${X(i)}" y="${h-14}" font-size="11" text-anchor="middle" fill="#6f675c">${labels[i]}</text>`).join('');
+ if(annotate){const i20=labels.indexOf('2020'),i24=labels.indexOf('2024');
+  if(i20>=0)s+=`<line x1="${X(i20)}" y1="${Y(values[i20])-8}" x2="${X(i20)}" y2="${Y(values[i20])-34}" stroke="#191613" stroke-width="1"/><text x="${X(i20)}" y="${Y(values[i20])-40}" font-size="11" font-weight="700" text-anchor="middle" fill="#191613">2020 peak · ${fmt(values[i20])}</text>`;
+  if(i24>=0)s+=`<line x1="${X(i24)}" y1="18" x2="${X(i24)}" y2="${h-p}" stroke="#6f675c" stroke-width="1" stroke-dasharray="3 4"/><text x="${X(i24)-4}" y="30" font-size="11" font-weight="700" text-anchor="end" fill="#6f675c">2024: IPC+BNS break</text>`}
+ el.innerHTML=s+'</svg>'}
+function renderTiles(){const rws=stateYear.filter(r=>r.year===year),max=Math.max(...rws.map(r=>r.total),1),grid={};
+ rws.forEach(r=>{const p=POS[r.state];if(p)grid[p[1]*9+p[0]]=r});let html='';
  for(let i=0;i<72;i++){const r=grid[i];html+=r?`<button class="tile ${r.state===selected?'sel':''}" data-state="${r.state}" title="${r.state}: ${fmt(r.total)} in ${year}" style="background:${shade(r.total,max)};color:${r.total/max>.45?'#fff':'#2b140f'}">${ABBR(r.state)}</button>`:'<span></span>'}
- $('tiles').innerHTML=html;document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>selectState(b.dataset.state))}
-async function selectState(s){selected=s;$('stateSelect').value=s;renderTiles();
- const rows=stateYear.filter(r=>r.state===s).sort((a,b)=>a.year-b.year),cur=rows.find(r=>r.year===year),all=rows.reduce((a,r)=>a+r.total,0);
+ $('tiles').innerHTML=html;document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>selectState(b.dataset.state,true))}
+async function selectState(s,announce){selected=s;$('stateSelect').value=s;renderTiles();
+ const rws=stateYear.filter(r=>r.state===s).sort((a,b)=>a.year-b.year),cur=rws.find(r=>r.year===year),all=rws.reduce((a,r)=>a+r.total,0);
  const rank=[...stateYear.filter(r=>r.year===year)].sort((a,b)=>b.total-a.total).findIndex(r=>r.state===s)+1;
  $('dName').textContent=s;$('dTotal').textContent=cur?fmt(cur.total):'—';
  $('dMeta').textContent=`recorded cases in ${year} · rank ${rank} · ${fmt(all)} across 2017–2024`;
- lineChart($('dSpark'),rows.map(r=>r.year),rows.map(r=>r.total));
+ lineChart($('dSpark'),rws.map(r=>r.year),rws.map(r=>r.total));
+ const dists={};rows.filter(r=>r.State===s&&r.Year<=2022).forEach(r=>dists[r.District]=(dists[r.District]||0)+r.Total);
+ $('dDistricts').innerHTML=Object.entries(dists).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([d,v])=>`<button data-district="${d}"><span>${d}</span><span class="num">${fmt(v)}</span></button>`).join('')||'<p class="sub">District data 2017–2022 only.</p>';
+ document.querySelectorAll('#dDistricts button').forEach(b=>b.onclick=()=>{F.state=s;F.district=b.dataset.district;syncFilterUI();applyFilters();toast('Filtered: '+s+' · '+b.dataset.district)});
  try{const cats=await(await fetch('/api/categories?state='+encodeURIComponent(s))).json(),m=Math.max(...cats.map(c=>c.value),1);
  $('dCats').innerHTML=cats.slice(0,5).map(c=>`<p style="margin:8px 0 3px">${c.label} <span class="num" style="float:right">${fmt(c.value)}</span></p><div class="bar"><i style="width:${c.value/m*100}%"></i></div>`).join('')||'No category data.'}
- catch(e){$('dCats').textContent='Category data unavailable.'}}
-async function loadForecast(){const y=$('targetYear').value;$('forecastBox').textContent='Running ensemble model…';
- try{const f=await(await fetch(`/api/predict?state=all&target_year=${y}`)).json(),bt=f.quality&&f.quality.backtest;
- $('forecastBox').innerHTML=`<div class="kicker">Ensemble forecast · ${f.target_year}</div>
- <p><strong class="num" style="font:700 40px Georgia,serif">${fmt(f.predicted_crimes)}</strong> recorded cases expected (${f.pct_change_from_last_year>0?'+':''}${f.pct_change_from_last_year}% vs 2024)</p>
- <p class="sub">Expected range <span class="num">${fmt(f.confidence_low)} – ${fmt(f.confidence_high)}</span>. ${bt?`Backtest ${bt.year}: predicted ${fmt(bt.predicted)} vs actual ${fmt(bt.actual)} — ensemble error ${bt.ensemble_error_pct}%.`:''}</p>
- <table class="num">${Object.entries(f.ensemble_components||{}).map(([k,v])=>`<tr><td>${k}</td><td class="r">${fmt(v)}</td></tr>`).join('')}</table>`;
- if(y==='2027')$('kForecast').textContent=fmt(f.predicted_crimes)}
+ catch(e){$('dCats').textContent='Category data unavailable.'}
+ if(announce)toast(s+' selected — districts below')}
+function renderKPIs(){const r=filtered(false),total=r.reduce((a,x)=>a+val(x),0);
+ $('kTotal').textContent=fmt(total);
+ const byYear={};r.forEach(x=>byYear[x.Year]=(byYear[x.Year]||0)+val(x));
+ const ys=Object.keys(byYear).map(Number).sort((a,b)=>a-b);
+ if(ys.length>=2){const a=byYear[ys[ys.length-2]],b=byYear[ys[ys.length-1]],pct=a?((b-a)/a*100):0;
+  $('kYoy').textContent=(pct>0?'+':'')+pct.toFixed(1)+'%';$('kYoyMeta').textContent=`${ys[ys.length-1]} vs ${ys[ys.length-2]} · ${fmt(b)} vs ${fmt(a)}`}
+ const st={};r.forEach(x=>st[x.State]=(st[x.State]||0)+val(x));
+ const top=Object.entries(st).sort((a,b)=>b[1]-a[1])[0];
+ if(top){$('kState').textContent=top[0];$('kStateN').textContent=fmt(top[1])+' in selection'}
+ const dom=catTotals[0];
+ if(dom){$('kDominant').textContent=dom.label;$('kDominantMeta').textContent=fmt(dom.value)+' · 2017–2022 category data'}
+ let pop=0;const states=F.state!=='all'?[F.state]:Object.keys(st);
+ pop=states.reduce((a,s)=>a+(POP[s]||0),0);if(F.district!=='all')pop=pop/10;
+ $('kRate').textContent=pop?(total/pop*100000).toFixed(1):'—';
+ $('kSpark').innerHTML=ys.length>1?sparkSVG(ys.map(y=>byYear[y])):'';
+ $('scopeBadge').textContent=$('forecastToggle').checked?'ACTUALS 2017–2024 + ESTIMATES 2025–2027':'ACTUALS 2017–2024';
+ return{total,byYear,ys,top}}
+function renderTrend(fc){const r=filtered(false),byYear={};r.forEach(x=>byYear[x.Year]=(byYear[x.Year]||0)+val(x));
+ const ys=[];for(let y=F.from;y<=F.to;y++)ys.push(y);
+ const labels=ys.map(String),values=ys.map(y=>byYear[y]||0);
+ if(fc&&fc.length){lineChart($('trendChart'),labels.concat(['2025F','2026F','2027F']),values,fc,true)}
+ else lineChart($('trendChart'),labels,values,null,true)}
+function renderDonut(){const top=catTotals.slice(0,7),rest=catTotals.slice(7).reduce((a,c)=>a+c.value,0);
+ const segs=top.concat(rest?[{key:'__rest',label:'All other categories',value:rest}]:[]);
+ const total=segs.reduce((a,c)=>a+c.value,0)||1,cols=['#b42318','#191613','#c96f4a','#6f675c','#d9a05b','#8a3324','#b8a88f','#e5d9c5'];
+ let a0=-Math.PI/2,paths='';
+ segs.forEach((c,i)=>{const a1=a0+c.value/total*Math.PI*2,R=110,r=62,cx=140,cy=140;
+  const P=(ang,rad)=>[cx+rad*Math.cos(ang),cy+rad*Math.sin(ang)],large=(a1-a0)>Math.PI?1:0;
+  paths+=`<path class="donutSeg" data-key="${c.key}" data-label="${c.label}" fill="${cols[i]}" d="M${P(a0,R)} A${R} ${R} 0 ${large} 1 ${P(a1,R)} L${P(a1,r)} A${r} ${r} 0 ${large} 0 ${P(a0,r)} Z"><title>${c.label}: ${fmt(c.value)} (${(c.value/total*100).toFixed(1)}%)</title></path>`;a0=a1});
+ $('donut').innerHTML=`<svg viewBox="0 0 280 280" style="max-width:340px;margin:auto">${paths}<text x="140" y="134" text-anchor="middle" font-family="Georgia" font-size="17" font-weight="700">2017–2022</text><text x="140" y="154" text-anchor="middle" font-size="11" fill="#6f675c">category share</text></svg>`;
+ $('donutLegend').innerHTML=segs.map((c,i)=>`<p style="margin:6px 0"><span style="display:inline-block;width:12px;height:12px;background:${cols[i]};border-radius:3px"></span> ${c.label} <span class="num" style="float:right">${(c.value/total*100).toFixed(1)}%</span></p>`).join('');
+ document.querySelectorAll('.donutSeg').forEach(p=>p.onclick=()=>drillCategory(p.dataset.key,p.dataset.label))}
+async function drillCategory(key,label){if(key==='__rest'){toast('Grouped remainder — pick a named segment');return}
+ $('drillTitle').textContent=label;$('drillBody').innerHTML='Loading top regions…';$('drillModal').classList.add('open');
+ try{const rec=await(await fetch('/api/records?crime='+encodeURIComponent(key))).json();
+  const agg={};rec.filter(r=>r.Year<=2022&&(F.state==='all'||r.State===F.state)).forEach(r=>{const k=r.State+' · '+r.District;agg[k]=(agg[k]||0)+r.Value});
+  const top=Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,10),m=top[0]?top[0][1]:1;
+  $('drillBody').innerHTML='<p class="sub">Top regions contributing to this category (2017–2022):</p>'+top.map(([k,v],i)=>`<p style="margin:9px 0 3px">${i+1}. ${k} <span class="num" style="float:right">${fmt(v)}</span></p><div class="bar"><i style="width:${v/m*100}%"></i></div>`).join('')
+  +`<p style="margin-top:16px"><button class="btn" id="drillApply">Filter dashboard to this crime type</button></p>`;
+  $('drillApply').onclick=()=>{F.crime=key;F.crimeLabel=label;syncFilterUI();$('drillModal').classList.remove('open');applyFilters()}}
+ catch(e){$('drillBody').textContent='Drill-down unavailable.'}}
+function renderTop10(){const r=filtered(true),agg={};
+ r.forEach(x=>{const k=topMode==='state'?x.State:x.State+' · '+x.District;agg[k]=(agg[k]||0)+val(x)});
+ const top=Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,10),m=top[0]?top[0][1]:1;
+ $('topTitle').textContent='Top 10 '+(topMode==='state'?'states':'districts');
+ $('topModeBtn').textContent=topMode==='state'?'Show districts':'Show states';
+ $('top10').innerHTML=top.map(([k,v],i)=>`<p style="margin:10px 0 3px;cursor:pointer" data-top="${k}">${i+1}. ${k} <span class="num" style="float:right">${fmt(v)}</span></p><div class="bar"><i style="width:${v/m*100}%"></i></div>`).join('')||'<p class="sub">No data in selection.</p>';
+ document.querySelectorAll('[data-top]').forEach(el=>el.onclick=()=>{const k=el.dataset.top;
+  if(topMode==='state'){F.state=k;F.district='all'}else{const[s,d]=k.split(' · ');F.state=s;F.district=d}
+  syncFilterUI();applyFilters();toast('Filtered: '+k)})}
+function renderDetailed(k){const r=filtered(false),nat=rows.filter(x=>x.Year>=F.from&&x.Year<=F.to).reduce((a,x)=>a+(F.crime==='all'?x.Total:x.Value),0);
+ const share=nat?(k.total/nat*100):0,districts=new Set(r.map(x=>x.State+'|'+x.District)).size;
+ const peakYear=k.ys.reduce((best,y)=>(k.byYear[y]>(k.byYear[best]||0)?y:best),k.ys[0]);
+ $('detailBody').innerHTML=`<table>
+ <tr><td>Selection share of India (same years)</td><td class="r">${share.toFixed(1)}%</td></tr>
+ <tr><td>Records / districts in selection</td><td class="r">${fmt(r.length)} / ${fmt(districts)}</td></tr>
+ <tr><td>Peak year in selection</td><td class="r">${peakYear||'—'} · ${fmt(k.byYear[peakYear]||0)}</td></tr>
+ <tr><td>Benchmark</td><td class="r">${F.state==='all'?'National total':'vs national total above'}</td></tr>
+ <tr><td>Dominant category (2017–2022)</td><td class="r">${catTotals[0]?catTotals[0].label+' · '+fmt(catTotals[0].value):'—'}</td></tr></table>
+ <p class="sub" style="margin-top:12px">Reading: recorded cases reflect reporting and population scale as well as incidence. Compare within a state over time before comparing across states.</p>`}
+function tableRows(){const q=$('tableSearch').value.trim().toLowerCase();
+ let r=filtered(true).filter(x=>!q||(x.State+' '+x.District+' '+x.Year).toLowerCase().includes(q));
+ r.sort((a,b)=>{const x=a[sort.key],y=b[sort.key];return (typeof x==='number'?x-y:String(x).localeCompare(String(y)))*sort.dir});
+ return r}
+function renderTable(){const r=tableRows(),pages=Math.max(1,Math.ceil(r.length/PAGE));page=Math.min(page,pages);
+ const slice=r.slice((page-1)*PAGE,page*PAGE);
+ $('tableBody').innerHTML=slice.map(x=>`<tr><td>${x.State}</td><td>${x.District}</td><td>${x.Year}${x.IsProjected?' (forecast)':''}</td><td class="r">${fmt(x.Total)}</td><td>${F.crimeLabel}</td><td class="r">${fmt(x.Value)}</td></tr>`).join('')||'<tr><td colspan="6">No records match.</td></tr>';
+ $('pageInfo').textContent=`Page ${page} / ${pages}`;$('tableMeta').textContent=fmt(r.length)+' records in selection';
+ $('prevPageBtn').disabled=page<=1;$('nextPageBtn').disabled=page>=pages}
+function renderAll(fc){const k=renderKPIs();renderTrend(fc);renderDonut();renderTop10();renderDetailed(k);renderTable()}
+async function loadCategoryTotals(){const q=new URLSearchParams({state:F.state,district:F.district,year_from:F.from,year_to:F.to});
+ catTotals=await(await fetch('/api/category_totals?'+q)).json()}
+async function applyFilters(){page=1;
+ $('activeFilterText').textContent=`Showing ${F.state==='all'?'all states':F.state} · ${F.district==='all'?'all districts':F.district} · ${F.crimeLabel} · ${F.from}–${F.to}${$('forecastToggle').checked?' + forecast 2025–2027':''}`;
+ try{rows=await(await fetch('/api/records?crime='+encodeURIComponent(F.crime))).json();
+  if($('forecastToggle').checked&&!futureRows.length)futureRows=await(await fetch('/api/projection_rows?crime='+encodeURIComponent(F.crime))).json();
+  if($('forecastToggle').checked)futureRows=await(await fetch('/api/projection_rows?crime='+encodeURIComponent(F.crime))).json();
+  await loadCategoryTotals();renderAll(window._fcPoints);
+  if($('forecastToggle').checked)loadForecast();
+ }catch(e){toast('Could not load filtered data')}}
+function syncFilterUI(){$('fState').value=F.state;populateDistricts();$('fDistrict').value=F.district;$('fCrime').value=F.crime;$('fYearFrom').value=F.from;$('fYearTo').value=F.to}
+function populateDistricts(){const st=$('fState').value;
+ const ds=[...new Set(rows.filter(r=>st==='all'||r.State===st).map(r=>r.District))].sort();
+ $('fDistrict').innerHTML='<option value="all">All districts</option>'+ds.map(d=>`<option ${d===F.district?'selected':''}>${d}</option>`).join('')}
+async function loadForecast(){const y=$('targetYear').value,scope=F.state;$('forecastBox').textContent='Running ensemble model…';
+ try{const f=await(await fetch(`/api/predict?state=${encodeURIComponent(scope)}&target_year=${y}`)).json(),bt=f.quality&&f.quality.backtest;
+  const pts=[];for(const yy of[2025,2026,2027]){const p=yy===+y?f:await(await fetch(`/api/predict?state=${encodeURIComponent(scope)}&target_year=${yy}`)).json();pts.push(p.predicted_crimes)}
+  window._fcPoints=F.crime==='all'?pts:null;renderTrend(window._fcPoints);renderKPIs();renderTop10();renderTable();
+  const stab=(f.quality&&f.quality.stability)||'moderate';
+  $('forecastBox').innerHTML=`<div class="kicker">Projection snapshot · ${scope==='all'?'India':scope} · ${f.target_year}</div>
+  <div class="kpis num" style="margin:16px 0">
+  <div class="kpi"><label>Projected total</label><strong>${fmt(f.predicted_crimes)}</strong><span>ensemble estimate</span></div>
+  <div class="kpi"><label>Change vs 2024 (last actual)</label><strong>${f.pct_change_from_last_year>0?'+':''}${f.pct_change_from_last_year}%</strong><span>${fmt(Math.abs(f.delta_from_last_year||0))} cases</span></div>
+  <div class="kpi"><label>Expected range</label><strong style="font-size:21px">${fmt(f.confidence_low)} – ${fmt(f.confidence_high)}</strong><span>trend strength: ${stab}</span></div></div>
+  <p class="sub">The ${scope==='all'?'national':scope} view is projected at <span class="num">${fmt(f.predicted_crimes)}</span> recorded cases in ${f.target_year}. ${bt?`Backtest ${bt.year}: predicted ${fmt(bt.predicted)} vs actual ${fmt(bt.actual)} — ensemble error ${bt.ensemble_error_pct}%.`:''} District projection rows in the raw table are a separate district-level model and sum differently.</p>
+  <h3>Forecast inputs — all models</h3><table class="num">${Object.entries(f.ensemble_components||{}).map(([k,v])=>`<tr><td>${k}</td><td class="r">${fmt(v)}</td></tr>`).join('')}</table>`;
+  if(y==='2027'&&scope==='all')$('kForecast').textContent=fmt(f.predicted_crimes)}
  catch(e){$('forecastBox').innerHTML='<div class="err">Forecast unavailable right now. Actuals above are unaffected.</div>'}}
+function exportCSV(){const r=tableRows(),head='State,District,Year,Total,CrimeType,Value,IsProjected\n';
+ const body=r.map(x=>[x.State,x.District,x.Year,x.Total,'"'+F.crimeLabel.replaceAll('"','""')+'"',x.Value,x.IsProjected].join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([head+body],{type:'text/csv'}));
+ a.download='crimescope-export.csv';a.click();URL.revokeObjectURL(a.href);toast('CSV exported: '+fmt(r.length)+' rows')}
+function renderCompare(){const A=$('cmpA').value,B=$('cmpB').value;if(!A||!B)return;
+ const yrs=[2017,2018,2019,2020,2021,2022,2023,2024];
+ const ser=s=>yrs.map(y=>{const r=stateYear.find(x=>x.state===s&&x.year===y);return r?r.total:0});
+ const a=ser(A),b=ser(B),w=640,h=260,p=52,mx=Math.max(...a,...b,1)*1.08;
+ const X=i=>p+i*(w-2*p)/7,Y=v=>h-p-v/mx*(h-2*p);
+ const line=(vals,c)=>`<polyline fill="none" stroke="${c}" stroke-width="3" points="${vals.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`+
+  vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${c}"><title>${yrs[i]}: ${fmt(v)}</title></circle>`).join('');
+ $('cmpTitle').innerHTML=`<span class="dotA">●</span> ${A} &nbsp; <span class="dotB">●</span> ${B}`;
+ $('cmpChart').innerHTML=`<svg viewBox="0 0 ${w} ${h}" class="num"><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#ddd3c4"/>${line(a,'#b42318')}${line(b,'#191613')}`+
+  yrs.map((y,i)=>`<text x="${X(i)}" y="${h-14}" font-size="11" text-anchor="middle" fill="#6f675c">${y}</text>`).join('')+'</svg>';
+ const stat=(s,vals)=>{const tot=vals.reduce((x,y)=>x+y,0),pk=Math.max(...vals),py=yrs[vals.indexOf(pk)];
+  return{tot,last:vals[7],chg:vals[0]?((vals[7]/vals[0]-1)*100).toFixed(1):'—',pk,py,rate:POP[s]?(tot/POP[s]*100000).toFixed(0):'—'}};
+ const sa=stat(A,a),sb=stat(B,b);
+ $('cmpStats').innerHTML=`<table class="compareStats"><tr><th></th><th class="r">${A}</th><th class="r">${B}</th></tr>
+ <tr><td>Total 2017–2024</td><td class="r">${fmt(sa.tot)}</td><td class="r">${fmt(sb.tot)}</td></tr>
+ <tr><td>2024 recorded</td><td class="r">${fmt(sa.last)}</td><td class="r">${fmt(sb.last)}</td></tr>
+ <tr><td>Change 2017→2024</td><td class="r">${sa.chg}%</td><td class="r">${sb.chg}%</td></tr>
+ <tr><td>Peak year</td><td class="r">${sa.py} · ${fmt(sa.pk)}</td><td class="r">${sb.py} · ${fmt(sb.pk)}</td></tr>
+ <tr><td>Cumulative per 100k*</td><td class="r">${sa.rate}</td><td class="r">${sb.rate}</td></tr></table>`}
 async function init(){try{
- const [stats,tr,sy]=await Promise.all([fetch('/api/stats').then(r=>r.json()),fetch('/api/chart/trend').then(r=>r.json()),fetch('/api/state_year').then(r=>r.json())]);
- stateYear=sy;$('kTotal').textContent=fmt(stats.total_crimes);
- $('k2024').textContent=fmt(tr.values[tr.labels.indexOf('2024')]);$('kYoy').textContent=stats.yoy_growth+'% vs 2023';
- $('kState').textContent=stats.top_state;$('kStateN').textContent=fmt(stats.top_state_crimes)+' · 2017–2024';
- $('status').textContent=`Live from API · dominant category (2017–2022): ${stats.dominant_crime} (${fmt(stats.dominant_crime_count)}) · actual data held through 2024`;
- lineChart($('trendChart'),tr.labels,tr.values);
+ const[stats,tr,sy,ct]=await Promise.all([fetch('/api/stats').then(r=>r.json()),fetch('/api/chart/trend').then(r=>r.json()),fetch('/api/state_year').then(r=>r.json()),fetch('/api/crime_types').then(r=>r.json())]);
+ stateYear=sy;crimeTypes=ct;
+ rows=await(await fetch('/api/records?crime=all')).json();await loadCategoryTotals();
+ $('status').textContent=`Live from API · ${fmt(rows.length)} records · dominant category (2017–2022): ${stats.dominant_crime} (${fmt(stats.dominant_crime_count)}) · actual data held through 2024`;
+ const states=[...new Set(sy.map(r=>r.state))].sort();
+ $('fState').innerHTML='<option value="all">All states</option>'+states.map(s=>`<option>${s}</option>`).join('');
+ $('stateSelect').innerHTML=states.map(s=>`<option ${s===selected?'selected':''}>${s}</option>`).join('');
+ $('cmpA').innerHTML=states.map(s=>`<option ${s==='Uttar Pradesh'?'selected':''}>${s}</option>`).join('');
+ $('cmpB').innerHTML=states.map(s=>`<option ${s==='Maharashtra'?'selected':''}>${s}</option>`).join('');
+ $('fCrime').innerHTML='<option value="all">All crimes (Total)</option>'+ct.map(c=>`<option value="${c.key}">${c.label}</option>`).join('');
+ const years=[2017,2018,2019,2020,2021,2022,2023,2024];
+ $('fYearFrom').innerHTML=years.map(y=>`<option ${y===2017?'selected':''}>${y}</option>`).join('');
+ $('fYearTo').innerHTML=years.map(y=>`<option ${y===2024?'selected':''}>${y}</option>`).join('');
+ populateDistricts();
  const totals={};sy.forEach(r=>totals[r.state]=(totals[r.state]||0)+r.total);
  const top=Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,6),m=top[0][1];
- $('topStates').innerHTML=top.map(([s,v],i)=>`<p style="margin:10px 0 3px">${i+1}. ${s} <span class="num" style="float:right">${fmt(v)}</span></p><div class="bar"><i style="width:${v/m*100}%"></i></div>`).join('');
+ $('topStates').innerHTML=top.map(([s,v],i)=>{const yrs=[2017,2018,2019,2020,2021,2022,2023,2024].map(y=>{const r=sy.find(x=>x.state===s&&x.year===y);return r?r.total:0});
+  return `<div class="stateRow"><span>${i+1}. ${s} <span class="num" style="float:right">${fmt(v)}</span></span><span class="spark">${sparkSVG(yrs)}</span><div class="bar"><i style="width:${v/m*100}%"></i></div></div>`}).join('');
  $('trendTable').innerHTML=tr.labels.map((y,i)=>`<tr><td>${y}</td><td>${+y<=2022?'District records':'NCRB state totals'}</td><td class="r">${fmt(tr.values[i])}</td><td class="r">${i?((tr.values[i]/tr.values[i-1]-1)*100).toFixed(1)+'%':'—'}</td></tr>`).join('');
- $('stateSelect').innerHTML=[...new Set(sy.map(r=>r.state))].sort().map(s=>`<option ${s===selected?'selected':''}>${s}</option>`).join('');
- await selectState(selected);
+ renderAll();renderCompare();await selectState(selected);
  fetch('/api/predict?state=all&target_year=2027').then(r=>r.json()).then(f=>$('kForecast').textContent=fmt(f.predicted_crimes)).catch(()=>{});
-}catch(e){$('status').innerHTML='<span class="err">Could not reach the API. Start the Flask backend and reload.</span>'}}
+}catch(e){$('status').innerHTML='<span class="err">Could not reach the API. Start the Flask backend and reload.</span>';console.error(e)}}
+// events
+$('filtersBtn').onclick=()=>{const p=$('filtersPanel');p.classList.toggle('open');$('filtersBtn').setAttribute('aria-expanded',p.classList.contains('open'))};
+$('fState').onchange=populateDistricts;
+$('applyBtn').onclick=()=>{F={state:$('fState').value,district:$('fDistrict').value,crime:$('fCrime').value,crimeLabel:$('fCrime').selectedOptions[0].textContent,from:+$('fYearFrom').value,to:+$('fYearTo').value};
+ if(F.from>F.to)[F.from,F.to]=[F.to,F.from];applyFilters();toast('Filters applied')};
+$('resetBtn').onclick=()=>{F={state:'all',district:'all',crime:'all',crimeLabel:'All crimes (Total)',from:2017,to:2024};$('tableSearch').value='';syncFilterUI();applyFilters();toast('Filters reset')};
 $('yearRange').oninput=e=>{year=+e.target.value;$('yearLabel').textContent=year;selectState(selected)};
-$('stateSelect').onchange=e=>selectState(e.target.value);
-$('forecastToggle').onchange=e=>e.target.checked?loadForecast():$('forecastBox').textContent='Turn the forecast on to load the model result.';
+$('stateSelect').onchange=e=>selectState(e.target.value,true);
+$('tiles').ondblclick=()=>{F.state='all';F.district='all';syncFilterUI();applyFilters();toast('Reset to India')};
+$('playBtn').onclick=()=>{if(playTimer){clearInterval(playTimer);playTimer=null;$('playBtn').textContent='▶ Play years';return}
+ $('playBtn').textContent='⏸ Pause';playTimer=setInterval(()=>{year=year>=2024?2017:year+1;$('yearRange').value=year;$('yearLabel').textContent=year;selectState(selected)},1100)};
+$('topModeBtn').onclick=()=>{topMode=topMode==='state'?'district':'state';renderTop10()};
+$('tableSearch').oninput=()=>{page=1;renderTable()};
+document.querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{const k=th.dataset.sort;sort.dir=sort.key===k?-sort.dir:-1;sort.key=k;renderTable()});
+$('prevPageBtn').onclick=()=>{page--;renderTable()};$('nextPageBtn').onclick=()=>{page++;renderTable()};
+$('cmpA').onchange=renderCompare;$('cmpB').onchange=renderCompare;$('printBtn').onclick=()=>window.print();
+$('exportCsvBtn').onclick=exportCSV;$('exportPdfBtn').onclick=()=>window.print();
+$('forecastToggle').onchange=async e=>{if(e.target.checked){await applyFilters()}else{window._fcPoints=null;$('forecastBox').textContent='Turn the forecast on to load the projection snapshot, models and backtest.';renderAll()}};
 $('targetYear').onchange=()=>{if($('forecastToggle').checked)loadForecast()};
+$('detailedBtn').onclick=()=>$('detailed').scrollIntoView({behavior:'smooth'});
+$('exploreBtn').onclick=()=>$('map').scrollIntoView({behavior:'smooth'});
+$('shortcutBtn').onclick=()=>$('shortcutModal').classList.add('open');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('open'));
+document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('open')});
+window.onscroll=()=>$('backToTop').style.display=scrollY>700?'block':'none';
+$('backToTop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase();
+ if(e.key==='Escape'){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));$('filtersPanel').classList.remove('open');return}
+ if(tag==='input'||tag==='select'||tag==='textarea')return;
+ if(e.key==='f'||e.key==='F')$('filtersBtn').click();
+ else if(e.key==='/'&&!e.shiftKey){e.preventDefault();$('data').scrollIntoView();setTimeout(()=>$('tableSearch').focus(),350)}
+ else if(e.key==='?'||(e.key==='/'&&e.shiftKey))$('shortcutModal').classList.add('open')});
 init();
 </script></body></html>
