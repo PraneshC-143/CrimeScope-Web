@@ -640,7 +640,7 @@ def get_crime_types():
     # Exclude meta columns
     exclude = {'state_name', 'district_name', 'year', 'total_crimes'}
     crime_types = [
-        {"key": col, "label": col.replace('_', ' ').title()}
+        {"key": col, "label": pretty_label(col)}
         for col in crime_cols
         if col not in exclude
     ]
@@ -714,6 +714,48 @@ def get_categories():
     if state.lower()!='all': d=d[d['state_name'].str.lower()==state.lower()]
     sums=d[cols].sum().sort_values(ascending=False).head(8)
     return jsonify([{"label":pretty_label(k),"value":int(v)} for k,v in sums.items() if v>0])
+
+@app.route('/api/records', methods=['GET'])
+def get_records_slim():
+    data=get_data()
+    if not data: return jsonify([]),404
+    df,cols=data
+    crime=request.args.get('crime','all')
+    out=[]
+    for r in df.itertuples():
+        val=int(r.total_crimes) if crime=='all' or crime not in cols else int(getattr(r,crime,0) or 0)
+        out.append({"State":r.state_name,"District":r.district_name,"Year":int(r.year),"Total":int(r.total_crimes),"Value":val,"IsProjected":False})
+    return jsonify(out)
+
+@app.route('/api/projection_rows', methods=['GET'])
+def get_projection_rows():
+    data=get_data()
+    if not data: return jsonify([]),404
+    df,cols=data
+    crime=request.args.get('crime','all')
+    recs=build_projection_records(df,cols,end_year=2027)
+    out=[]
+    for r in recs:
+        val=r.get('Total',0) if crime=='all' else r.get(crime,0)
+        out.append({"State":r.get('State'),"District":r.get('District'),"Year":int(r.get('Year')),"Total":int(r.get('Total',0)),"Value":int(val or 0),"IsProjected":True})
+    return jsonify(out)
+
+@app.route('/api/category_totals', methods=['GET'])
+def get_category_totals():
+    data=get_data()
+    if not data: return jsonify([]),404
+    df,cols=data
+    d=df[df['year']<=2022]
+    state=request.args.get('state','all'); district=request.args.get('district','all')
+    try:
+        yf=int(request.args.get('year_from',2017)); yt=int(request.args.get('year_to',2022))
+    except ValueError:
+        yf,yt=2017,2022
+    d=d[(d['year']>=yf)&(d['year']<=min(yt,2022))]
+    if state.lower()!='all': d=d[d['state_name'].str.lower()==state.lower()]
+    if district.lower()!='all': d=d[d['district_name'].str.lower()==district.lower()]
+    sums=d[cols].sum().sort_values(ascending=False)
+    return jsonify([{"key":k,"label":pretty_label(k),"value":int(v)} for k,v in sums.items() if v>0])
 
 @app.route('/', methods=['GET'])
 def serve_index():
