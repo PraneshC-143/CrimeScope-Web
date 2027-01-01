@@ -4,6 +4,9 @@ Interactive dashboard for exploring district-wise IPC crime data across India,
 with KPI cards, geographic analysis, trend/deep-dive views, and ML ensemble
 forecasts.
 
+**▶ Live demo:** https://crimescope-web.onrender.com/  
+*(free tier — first load may take ~30s to wake up; actual data 2017–2022, forecast layer to 2025)*
+
 ## 🎯 Business question
 Where is crime concentrated, how is it trending, and what is it likely to do
 next — by state, district, year, and crime category?
