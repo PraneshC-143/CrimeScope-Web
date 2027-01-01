@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CrimeScope — India Crime Analytics (2017–2022 actuals · forecast to 2025)</title>
+    <title>CrimeScope — India Crime Analytics (2017–2024 actuals · forecast to 2027)</title>
     <meta name="description"
-        content="CrimeScope by Pranesh C: India district-wise IPC crime dashboard, 2017–2022 actuals (5,322 records) with ML forecast layer to 2025, filters, maps, charts and export." />
+        content="CrimeScope by Pranesh C: India district-wise IPC crime dashboard, 2017–2024 actuals (district 2017–2022 + NCRB state totals 2023–2024) with ML forecast to 2027, filters, maps, charts and export." />
     <meta name="crimescope-api" content="" />
     <!-- Favicon -->
     <link rel="icon"
@@ -1139,7 +1139,7 @@
                         </div>
                         <div>
                             <div class="text-base font-semibold leading-5">CrimeScope</div>
-                            <div class="text-xs muted2 -mt-0.5">India Crime Analytics • 2017–2022 actuals · forecast to 2025</div>
+                            <div class="text-xs muted2 -mt-0.5">India Crime Analytics • 2017–2024 actuals · forecast to 2027</div>
                         </div>
                     </div>
                 </div>
@@ -1147,7 +1147,7 @@
                 <div class="hidden md:flex items-center gap-2">
                     <span class="pill">
                         <span class="h-2 w-2 rounded-full bg-emerald-400/90 shadow-glow animate-pulse"></span>
-                        5,322 district records · 2017–2022
+                        5,322 district records 2017–2022 + state totals 2023–2024
                     </span>
                     <span class="pill">
                         <span class="h-2 w-2 rounded-full bg-indigo-400/90 shadow-glow"></span>
@@ -1202,7 +1202,7 @@
 
                     <p class="mt-4 text-base sm:text-lg muted max-w-2xl">
                         Review district-level crime patterns across India, compare historical movement, and extend the
-                        view through 2025 with a clearly separated forecast layer built for planning and analysis.
+                        view through 2027 with a clearly separated forecast layer built for planning and analysis.
                     </p>
 
                     <div class="mt-6 flex flex-wrap gap-3">
@@ -1257,7 +1257,7 @@
                                     </div>
                                 </div>
                                 <div id="heroTotalCrimes" class="text-3xl font-bold text-white tracking-tight">—</div>
-                                <div id="heroTotalNote" class="mt-3 text-xs text-slate-500 font-medium">Actual recorded data (2017–2022). Turn on Future Estimate to add 2023–2025 projections — totals then include estimates.</div>
+                                <div id="heroTotalNote" class="mt-3 text-xs text-slate-500 font-medium">Actual recorded data (2017–2024). Turn on Future Estimate to add 2025–2027 projections — totals then include estimates.</div>
                             </div>
                         </div>
 
@@ -1268,7 +1268,7 @@
                                     Future Estimate</div>
                                 <div class="text-xs text-white/90 font-medium mt-1">Include estimated future years</div>
                                 <div class="text-[10px] text-slate-500 mt-1">Combine actual data with estimated values
-                                    for 2023-2025</div>
+                                    for 2025-2027</div>
                             </div>
                             <div class="mt-4 flex items-center justify-between">
                                 <span class="text-[10px] text-slate-400 font-medium uppercase tracking-tighter">Status:
@@ -1324,7 +1324,7 @@
                                     <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor"
                                         stroke-width="2" />
                                 </svg>
-                                2017–2022 actuals
+                                2017–2024 actuals
                             </span>
                         </div>
 
@@ -1546,7 +1546,7 @@
                                 <span id="qualityPill" class="pill text-[10px] py-0.5">Local Dataset</span>
                             </div>
                             <div class="mt-2 text-[11px] text-white/50 leading-relaxed">
-                                District-wise IPC dataset in this repo (2017–2022, 36 states/UTs, 749 districts). Map drill-downs and ML forecast layer available.
+                                District IPC 2017–2022 (36 states/UTs, 749 districts) + NCRB state totals 2023–2024 (IPC/BNS). Map drill-downs and ML forecast layer available.
                             </div>
                         </div>
 
@@ -1664,7 +1664,7 @@
                                     Projection Snapshot
                                 </div>
                                 <div class="mt-3 flex flex-wrap items-center gap-3 text-xs">
-                                    <span class="pill border-indigo-400/20 bg-indigo-500/10 text-indigo-200">2023–2025
+                                    <span class="pill border-indigo-400/20 bg-indigo-500/10 text-indigo-200">2025–2027
                                         projected horizon</span>
                                     <span class="pill border-emerald-400/20 bg-emerald-500/10 text-emerald-200">Actual
                                         data held through 2022</span>
@@ -1673,7 +1673,7 @@
                                     <div>
                                         <div class="text-[11px] uppercase tracking-[0.24em] text-slate-400">Target
                                             Year</div>
-                                        <input type="number" id="predictInputYear" value="2025" min="2023" max="2030"
+                                        <input type="number" id="predictInputYear" value="2027" min="2025" max="2030"
                                             class="mt-2 w-24 rounded-2xl border border-white/10 bg-slate-950/60 px-3 py-2 text-center text-2xl font-semibold text-white focus:border-indigo-400/40 focus:outline-none">
                                     </div>
                                     <div class="text-xs text-slate-400 leading-5 max-w-sm">
@@ -1692,7 +1692,7 @@
                                     <div class="mt-2 text-xs text-slate-400">Snapshot for selected state scope</div>
                                 </div>
                                 <div class="rounded-3xl border border-white/8 bg-slate-950/55 p-4">
-                                    <div class="text-[11px] uppercase tracking-[0.22em] text-slate-500">Change vs 2022 (last actual)
+                                    <div class="text-[11px] uppercase tracking-[0.22em] text-slate-500">Change vs 2024 (last actual)
                                     </div>
                                     <div id="predictDelta" class="mt-3 text-2xl font-semibold text-white">—</div>
                                     <div id="predictTrend" class="mt-2 text-xs text-slate-400">Awaiting forecast</div>
@@ -1777,7 +1777,7 @@
                             <div class="glass-strong rounded-3xl p-5 shadow-glass soft-ring">
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
-                                        <div class="text-sm font-semibold">Crime trend (2017–2022 actuals · forecast optional)</div>
+                                        <div class="text-sm font-semibold">Crime trend (2017–2024 actuals · forecast optional)</div>
                                         <div class="text-xs muted2 mt-0.5">Total for selection</div>
                                     </div>
                                     <span class="pill">
@@ -1945,7 +1945,7 @@
         // Populate specific dropdown definitions dynamically
         // -----------------------------
         let YEARS = [2017, 2018, 2019, 2020, 2021, 2022];
-        const PROJECTED_YEARS = [2023, 2024, 2025];
+        const PROJECTED_YEARS = [2025, 2026, 2027];
         // ─── Crime Category Grouping ───────────────────────────
         const CRIME_GROUPS = {
             "Violence": ["murder", "clpbl_hmcrd_not_amt_murder", "abetment_of_suicide", "atmpt_cmmt_murder", "atmpt_cmmt_clpb_hmcrd", "vlntrly_caus_simple_hurt", "vlntrly_caus_dangers_weapons", "vlntrly_caus_pub_srvnt_duty", "hrt_endgrng_lf_safety", "other_simple_hurt", "vlntrly_caus_grvus_hurt", "grvus_hrt_dangerous_wepn", "acid_attack", "atmpt_acid_attack", "grvus_hrt_pub_srvnt_duty", "grvus_hrt_lf_safety", "other_grievous_hurt"],
@@ -4237,7 +4237,7 @@
             const badge = document.getElementById("heroBadge");
             if (badge) badge.textContent = predToggle.checked ? "ACTUALS + ESTIMATES" : "ACTUALS";
             const note = document.getElementById("heroTotalNote");
-            if (note) note.textContent = predToggle.checked ? "Includes ML estimates for 2023–2025 (district-projection rows). Turn off Future Estimate for recorded actuals only." : "Actual recorded data (2017–2022). Turn on Future Estimate to add 2023–2025 projections — totals then include estimates.";
+            if (note) note.textContent = predToggle.checked ? "Includes ML estimates for 2025–2027 (district-projection rows). Turn off Future Estimate for recorded actuals only." : "Actual recorded data (2017–2024). Turn on Future Estimate to add 2025–2027 projections — totals then include estimates.";
         }
 
         function updateYearSliderRange() {
@@ -4562,13 +4562,13 @@
                     UI.toast("Dashboard Ready", "🚀");
                 });
 
-                window.ApiClient.getProjectionDataset(2025)
+                window.ApiClient.getProjectionDataset(2027)
                     .then(async (rows) => {
                         FUTURE_DATA = rows;
                         if ($("#predictionToggle")?.checked) {
                             await render();
                         }
-                        UI.toast("Projection snapshot loaded through 2025", "🧠");
+                        UI.toast("Projection snapshot loaded through 2027", "🧠");
                     })
                     .catch((err) => {
                         console.error("Projection dataset load failed", err);
@@ -4588,7 +4588,7 @@
 Built by <strong style="color:#e2e8f0">Pranesh C</strong> — Data &amp; Business Analyst ·
 <a href="https://github.com/PraneshC-143/CrimeScope-Web" target="_blank" rel="noopener" style="color:#818cf8">Source on GitHub</a> ·
 <a href="https://www.linkedin.com/in/praneshchandrasekaran/" target="_blank" rel="noopener" style="color:#818cf8">LinkedIn</a><br>
-<span style="font-size:11px">Actuals: district-wise IPC data 2017–2022 (5,322 records). 2023–2025 values are ML estimates, not official reported data.</span>
+<span style="font-size:11px">Actuals: district IPC 2017–2022 + NCRB state totals 2023–2024. 2025–2027 values are ML estimates, not official reported data.</span>
 </footer>
 </body>
 
