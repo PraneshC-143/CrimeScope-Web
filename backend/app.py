@@ -238,6 +238,22 @@ def build_prediction_payload(years, totals, target_year):
         drift = weighted_mean(np.diff(totals[-min(4, len(totals)):])) if len(totals) > 1 else 0.0
         model_predictions["Weighted Momentum"] = float(baseline + drift)
 
+    # Backtest: train on all but last year, predict last year, report error
+    backtest = None
+    if has_sklearn and len(years) >= 4:
+        try:
+            ytr, ttr, yte, tte = years[:-1], totals[:-1], int(years[-1]), float(totals[-1])
+            Xtr, Xte = build_features(ytr), build_features(np.array([yte]))
+            preds = []
+            lm = LinearRegression(); lm.fit(Xtr[:, [0]], ttr); preds.append(float(lm.predict(np.array([[yte]]))[0]))
+            rf = RandomForestRegressor(n_estimators=200, random_state=42); rf.fit(Xtr, ttr); preds.append(float(rf.predict(Xte)[0]))
+            gb = GradientBoostingRegressor(random_state=42); gb.fit(Xtr, ttr); preds.append(float(gb.predict(Xte)[0]))
+            ens = float(np.mean(preds))
+            backtest = {"year": yte, "actual": int(tte), "predicted": int(max(0, round(ens))),
+                        "ensemble_error_pct": round(abs(ens - tte) / tte * 100, 1) if tte else None}
+        except Exception:
+            backtest = None
+
     ensemble_value = float(np.mean(list(model_predictions.values())))
     predicted_value = int(max(0, round(ensemble_value)))
 
@@ -270,7 +286,8 @@ def build_prediction_payload(years, totals, target_year):
         },
         "quality": {
             "history_points": int(len(years)),
-            "stability": stability
+            "stability": stability,
+            "backtest": backtest
         }
     }
 
